@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { signInWithGoogle, signOutUser } from '../../services/auth'
 import { useAuth } from '../../context/AuthContext'
 import { FaGoogle } from 'react-icons/fa'
+import UserAvatar from './UserAvatar'
 
 const GoogleSignIn = ({ onSignIn, onSignOut }) => {
   const { user, loading } = useAuth()
@@ -50,13 +51,11 @@ const GoogleSignIn = ({ onSignIn, onSignOut }) => {
     return (
       <div className="flex flex-col items-center gap-2">
         <div className="flex items-center gap-3">
-          {user.photoURL && (
-            <img
-              src={user.photoURL}
-              alt={user.displayName || 'User'}
-              className="w-10 h-10 rounded-full"
-            />
-          )}
+          <UserAvatar
+            photoUrl={user.photoURL}
+            displayName={user.displayName || user.email}
+            size={40}
+          />
           <span className="text-setlist-white">
             {user.displayName || user.email}
           </span>

@@ -1,6 +1,7 @@
 // User service for Firestore operations
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from './firebase'
+import { getDefaultAvatarUrl } from '../utils/avatar'
 
 /**
  * Create or update user profile in Firestore
@@ -13,10 +14,11 @@ export const createUserProfile = async (user) => {
 
   // If user doesn't exist, create profile
   if (!userSnap.exists()) {
+    const displayName = user.displayName || user.email?.split('@')[0] || 'User'
     const userData = {
       email: user.email,
-      display_name: user.displayName || user.email?.split('@')[0] || 'User',
-      photo_url: user.photoURL || null,
+      display_name: displayName,
+      photo_url: user.photoURL || getDefaultAvatarUrl(displayName),
       created_at: serverTimestamp(),
     }
 
