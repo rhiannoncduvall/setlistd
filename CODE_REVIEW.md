@@ -2,193 +2,81 @@
 
 **Date:** 2024  
 **Reviewer:** AI Code Reviewer  
-**Status:** Updated Review - Progress Made
+**Status:** Updated Review - Significant Progress Made
 
 ## Executive Summary
 
-Good progress! The codebase has improved with new avatar utilities, better UX (auto-redirect), and testing documentation. However, critical MVP features are still missing, and there are some code quality issues that need attention.
+Excellent progress! The codebase has moved from foundation to functional dashboard with search. Setlist.fm API integration is working, and core pages (Dashboard, ConcertDetail) are implemented. However, critical features for logging concerts and viewing profiles are still missing.
 
-**Current State:** ⭐⭐⭐☆☆ (3/5) - Good foundation, critical features missing
+**Current State:** ⭐⭐⭐⭐☆ (4/5) - Good progress, needs completion
 
 ---
 
-## ✅ Recent Improvements
+## ✅ What's Working Well
 
-### 1. **Avatar Utilities** ✅
-- New `src/utils/avatar.js` with `getDefaultAvatarUrl()` and `getAvatarUrl()`
-- Uses UI Avatars service with theme colors
-- Good fallback handling
+### 1. **Setlist.fm API Integration** ✅
+- Clean API service implementation with proper error handling
+- Vercel serverless function proxy to avoid CORS issues
+- Good separation of concerns
+- Proper JSDoc comments
 
-### 2. **UserAvatar Component** ✅
-- New reusable avatar component
-- Fallback to default avatar
+### 2. **Dashboard Implementation** ✅
+- Search functionality working
+- Recent concerts display
+- Loading and error states handled
+- Responsive design
+- Good UX with search results vs recent concerts
 
-### 3. **Landing Page UX** ✅
-- Auto-redirect to dashboard when authenticated
-- Loading state handling
-- Better user flow
+### 3. **ConcertDetail Page** ✅
+- Properly fetches and displays setlist data
+- Good error handling
+- Navigation back to dashboard
+- Setlist display with proper formatting
+- "Log This Concert" button (though route not implemented yet)
 
-### 4. **Testing Documentation** ✅
-- `TESTING_AUTH.md` provides clear testing steps
-- Good documentation for onboarding
+### 4. **Component Quality** ✅
+- `ConcertCard` - Clean, reusable component
+- `SearchBar` - Good UX with loading indicator
+- Proper use of React Router Link components
+
+### 5. **Code Organization** ✅
+- Services well-separated
+- Components follow React best practices
+- Consistent naming conventions
 
 ---
 
 ## ⚠️ Critical Issues (P0 - Block MVP)
 
-### 1. **Missing Setlist.fm API Service** (P0)
+### 1. **API Proxy Environment Variable Issue** (P0)
 
-**Issue:** `src/services/setlistAPI.js` is still missing, required for Feature B (Dashboard with Search).
+**Issue:** The Vercel serverless function uses `process.env.VITE_SETLIST_FM_API_KEY`, but Vite environment variables with `VITE_` prefix are only available in client-side code, not in serverless functions.
 
-**Impact:** Cannot implement concert search or dashboard functionality.
-
-**Recommendation:** Create `src/services/setlistAPI.js`:
+**Current Code (`api/setlist/[...path].js`):**
 ```javascript
-// Setlist.fm API service
-import { SETLIST_FM_API_BASE } from '../utils/constants'
-
-const API_KEY = import.meta.env.VITE_SETLIST_FM_API_KEY
-
-if (!API_KEY) {
-  console.warn('VITE_SETLIST_FM_API_KEY is not set')
-}
-
-const headers = {
-  'x-api-key': API_KEY || '',
-  'Accept': 'application/json',
-}
-
-/**
- * Search for setlists by artist name
- */
-export const searchSetlists = async (artistName, page = 1) => {
-  if (!artistName || artistName.trim().length === 0) {
-    return { data: null, error: 'Artist name is required' }
-  }
-
-  try {
-    const params = new URLSearchParams({
-      artistName: artistName.trim(),
-      p: page.toString(),
-    })
-    
-    const response = await fetch(
-      `${SETLIST_FM_API_BASE}/search/setlists?${params}`,
-      { headers }
-    )
-
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status}`)
-    }
-
-    const data = await response.json()
-    return { data, error: null }
-  } catch (error) {
-    console.error('Error searching setlists:', error)
-    return { data: null, error: error.message }
-  }
-}
-
-/**
- * Search for artists
- */
-export const searchArtists = async (artistName, page = 1) => {
-  if (!artistName || artistName.trim().length === 0) {
-    return { data: null, error: 'Artist name is required' }
-  }
-
-  try {
-    const params = new URLSearchParams({
-      artistName: artistName.trim(),
-      p: page.toString(),
-    })
-    
-    const response = await fetch(
-      `${SETLIST_FM_API_BASE}/search/artists?${params}`,
-      { headers }
-    )
-
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status}`)
-    }
-
-    const data = await response.json()
-    return { data, error: null }
-  } catch (error) {
-    console.error('Error searching artists:', error)
-    return { data: null, error: error.message }
-  }
-}
-
-/**
- * Get detailed setlist information
- */
-export const getSetlist = async (setlistId) => {
-  if (!setlistId) {
-    return { data: null, error: 'Setlist ID is required' }
-  }
-
-  try {
-    const response = await fetch(
-      `${SETLIST_FM_API_BASE}/setlist/${setlistId}`,
-      { headers }
-    )
-
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status}`)
-    }
-
-    const data = await response.json()
-    return { data, error: null }
-  } catch (error) {
-    console.error('Error getting setlist:', error)
-    return { data: null, error: error.message }
-  }
-}
-
-/**
- * Get setlists for a specific artist by MBID
- */
-export const getArtistSetlists = async (mbid, page = 1) => {
-  if (!mbid) {
-    return { data: null, error: 'Artist MBID is required' }
-  }
-
-  try {
-    const params = new URLSearchParams({
-      p: page.toString(),
-    })
-    
-    const response = await fetch(
-      `${SETLIST_FM_API_BASE}/artist/${mbid}/setlists?${params}`,
-      { headers }
-    )
-
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status}`)
-    }
-
-    const data = await response.json()
-    return { data, error: null }
-  } catch (error) {
-    console.error('Error getting artist setlists:', error)
-    return { data: null, error: error.message }
-  }
-}
+const API_KEY = process.env.VITE_SETLIST_FM_API_KEY
 ```
+
+**Problem:** This will be `undefined` in production, causing API calls to fail.
+
+**Recommendation:** Use a different environment variable name for serverless functions:
+```javascript
+// In api/setlist/[...path].js
+const API_KEY = process.env.SETLIST_FM_API_KEY // Remove VITE_ prefix
+
+// In Vercel dashboard, set:
+// SETLIST_FM_API_KEY (not VITE_SETLIST_FM_API_KEY)
+```
+
+**Note:** Keep `VITE_SETLIST_FM_API_KEY` in `.env.local` for local development if needed, but the serverless function should use `SETLIST_FM_API_KEY`.
 
 ---
 
-### 2. **Firestore Indexes Still Missing** (P0)
+### 2. **Missing Firestore Indexes** (P0)
 
-**Issue:** `firestore.indexes.json` is empty, but queries require indexes:
-- `concerts`: `user_id` + `event_date` (descending)
-- `friends`: `user_id` + `status`
-- `friends`: `friend_id` + `status`
+**Issue:** `firestore.indexes.json` is still empty, but queries in `getUserConcerts()` require indexes.
 
-**Impact:** Queries will fail in production with "index required" errors.
-
-**Current:**
+**Current Code:**
 ```json
 {
   "indexes": [],
@@ -196,7 +84,9 @@ export const getArtistSetlists = async (mbid, page = 1) => {
 }
 ```
 
-**Recommendation:** Update `firestore.indexes.json`:
+**Impact:** Queries will fail in production with "index required" errors.
+
+**Recommendation:** Add required indexes:
 ```json
 {
   "indexes": [
@@ -235,28 +125,52 @@ export const getArtistSetlists = async (mbid, page = 1) => {
 
 ### 3. **Missing Pages** (P0)
 
-Still missing critical pages:
-- ❌ `ConcertDetail.jsx` - Required for Feature B & C
-- ❌ `LogConcert.jsx` - Required for Feature C
-- ❌ `Profile.jsx` - Required for Feature D
-- ❌ `Friends.jsx` - Required for Feature E
+Still missing critical pages for MVP:
+- ❌ `LogConcert.jsx` - Required for Feature C (Log Concert)
+- ❌ `Profile.jsx` - Required for Feature D (View Logged Concerts)
+- ❌ `Friends.jsx` - Required for Feature E (Friend System)
+
+**Impact:** Core features cannot be completed without these pages.
 
 ---
 
 ### 4. **Missing Components** (P0)
 
 Still missing critical components:
-- ❌ `ConcertCard.jsx` - Required for Dashboard
-- ❌ `SearchBar.jsx` - Required for Dashboard
-- ❌ `StarRating.jsx` - Required for LogConcert
-- ❌ `ReviewForm.jsx` - Required for LogConcert
-- ❌ `LoggedConcertCard.jsx` - Required for Profile
+- ❌ `StarRating.jsx` - Required for LogConcert page
+- ❌ `ReviewForm.jsx` - Required for LogConcert page
+- ❌ `LoggedConcertCard.jsx` - Required for Profile page
+
+**Impact:** Cannot implement concert logging or profile display.
 
 ---
 
-## 🔧 Code Quality Issues
+### 5. **Missing Route for LogConcert** (P0)
 
-### 5. **UserAvatar Component - DOM Manipulation Anti-Pattern** (P1)
+**Issue:** `ConcertDetail.jsx` has a button that navigates to `/log-concert/${id}`, but this route doesn't exist in `App.jsx`.
+
+**Current Code (`ConcertDetail.jsx` line 180):**
+```javascript
+onClick={() => navigate(`/log-concert/${id}`)}
+```
+
+**Recommendation:** Add route to `App.jsx`:
+```javascript
+<Route
+  path="/log-concert/:id"
+  element={
+    <ProtectedRoute>
+      <LogConcert />
+    </ProtectedRoute>
+  }
+/>
+```
+
+---
+
+## 🔧 High Priority Issues (P1 - Before Production)
+
+### 6. **UserAvatar Component - DOM Manipulation Anti-Pattern** (P1)
 
 **Issue:** `UserAvatar.jsx` directly manipulates the DOM in `onError` handler, which is an anti-pattern in React.
 
@@ -281,12 +195,7 @@ onError={(e) => {
 import { useState } from 'react'
 import { getAvatarUrl } from '../../utils/avatar'
 
-const UserAvatar = ({ 
-  photoUrl, 
-  displayName, 
-  size = 40, 
-  className = '' 
-}) => {
+const UserAvatar = ({ photoUrl, displayName, size = 40, className = '' }) => {
   const [imageError, setImageError] = useState(false)
   const avatarUrl = getAvatarUrl(photoUrl, displayName, size)
   const initials = displayName
@@ -297,16 +206,10 @@ const UserAvatar = ({
     .slice(0, 2) || 'U'
 
   if (imageError) {
-    // Fallback to colored circle with initials
     return (
       <div
-        className={`rounded-full flex items-center justify-center text-white font-bold ${className}`}
-        style={{
-          width: `${size}px`,
-          height: `${size}px`,
-          backgroundColor: '#C934E3', // electric-violet
-          fontSize: `${size * 0.4}px`,
-        }}
+        className={`rounded-full flex items-center justify-center text-white font-bold bg-electric-violet ${className}`}
+        style={{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.4}px` }}
       >
         {initials}
       </div>
@@ -323,61 +226,59 @@ const UserAvatar = ({
     />
   )
 }
-
-export default UserAvatar
 ```
 
 ---
 
-### 6. **Error Handling in Date Helpers** (P1)
+### 7. **Date Helper Still Needs Improvement** (P1)
 
-**Issue:** `formatDate` and `formatDateShort` don't handle all edge cases.
+**Issue:** `formatDate()` in `helpers.js` doesn't handle all edge cases like `formatDateShort()` does.
 
 **Current Code:**
 ```javascript
-const d = date instanceof Date ? date : date.toDate()
+export const formatDate = (date) => {
+  if (!date) return ''
+  const d = date instanceof Date ? date : date.toDate()
+  return d.toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  })
+}
 ```
 
-**Problems:**
-- Assumes `date` has `toDate()` method
-- No error handling for invalid dates
-- Will crash if `date` is a string or number
+**Problem:** Will fail if `date` is a string or doesn't have `toDate()` method.
 
-**Recommendation:** Add robust error handling:
+**Recommendation:** Use same pattern as `formatDateShort()`:
 ```javascript
 export const formatDate = (date) => {
   if (!date) return ''
   
-  try {
-    let d
-    if (date instanceof Date) {
-      d = date
-    } else if (date && typeof date.toDate === 'function') {
-      // Firestore Timestamp
-      d = date.toDate()
-    } else if (typeof date === 'string' || typeof date === 'number') {
-      d = new Date(date)
-    } else {
-      return ''
-    }
-    
-    if (isNaN(d.getTime())) return ''
-    
-    return d.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    })
-  } catch (error) {
-    console.error('Error formatting date:', error)
-    return ''
+  let d
+  if (date instanceof Date) {
+    d = date
+  } else if (typeof date === 'string') {
+    d = new Date(date)
+  } else if (date.toDate && typeof date.toDate === 'function') {
+    // Firestore timestamp
+    d = date.toDate()
+  } else {
+    d = new Date(date)
   }
+  
+  if (isNaN(d.getTime())) return 'Invalid Date'
+  
+  return d.toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  })
 }
 ```
 
 ---
 
-### 7. **DRY Violation - Duplicate Color Constants** (P1)
+### 8. **DRY Violation - Duplicate Color Constants** (P1)
 
 **Issue:** Colors are still defined in both `tailwind.config.js` and `src/utils/constants.js`.
 
@@ -386,7 +287,7 @@ export const formatDate = (date) => {
 **Recommendation:** 
 - Remove `COLORS` export from `constants.js`
 - Keep only API-related constants
-- If colors are needed in JS, use Tailwind's config or CSS variables
+- If colors are needed in JS, use Tailwind's config or import from a single source
 
 **Updated `constants.js`:**
 ```javascript
@@ -404,219 +305,214 @@ export const API_ENDPOINTS = {
 
 ---
 
-### 8. **Placeholder `searchUsers()` Implementation** (P1)
+### 9. **Missing Error Boundaries** (P1)
 
-**Issue:** `users.js` still has placeholder `searchUsers()` function.
+**Issue:** No React Error Boundaries implemented. If a component crashes, the entire app crashes.
 
-**Current:**
-```javascript
-export const searchUsers = async (searchTerm) => {
-  // This will be implemented with Firestore queries
-  // For now, placeholder
-  console.log('Search users:', searchTerm)
-  return []
-}
-```
-
-**Impact:** Friend search feature (Feature E) cannot work.
-
-**Recommendation:** Implement with Firestore query:
-```javascript
-import { collection, query, where, limit, getDocs } from 'firebase/firestore'
-
-export const searchUsers = async (searchTerm) => {
-  if (!searchTerm || searchTerm.trim().length < 2) {
-    return []
-  }
-
-  try {
-    const usersRef = collection(db, 'users')
-    // Note: Firestore doesn't support full-text search natively
-    // This is a prefix search on display_name
-    const q = query(
-      usersRef,
-      where('display_name', '>=', searchTerm.trim()),
-      where('display_name', '<=', searchTerm.trim() + '\uf8ff'),
-      limit(20)
-    )
-    
-    const querySnapshot = await getDocs(q)
-    const users = []
-    querySnapshot.forEach((doc) => {
-      users.push({ id: doc.id, ...doc.data() })
-    })
-    
-    return users
-  } catch (error) {
-    console.error('Error searching users:', error)
-    throw error
-  }
-}
-```
-
-**Note:** This requires a Firestore index on `display_name`. Consider using Algolia or similar for better search.
-
----
-
-### 9. **Missing Environment Variable Validation** (P1)
-
-**Issue:** `firebase.js` doesn't validate that environment variables are set.
-
-**Impact:** App may fail silently or with cryptic errors if env vars are missing.
-
-**Recommendation:** Add validation:
-```javascript
-const requiredEnvVars = [
-  'VITE_FIREBASE_API_KEY',
-  'VITE_FIREBASE_AUTH_DOMAIN',
-  'VITE_FIREBASE_PROJECT_ID',
-  'VITE_FIREBASE_STORAGE_BUCKET',
-  'VITE_FIREBASE_MESSAGING_SENDER_ID',
-  'VITE_FIREBASE_APP_ID',
-]
-
-const missingVars = requiredEnvVars.filter(
-  (varName) => !import.meta.env[varName]
-)
-
-if (missingVars.length > 0) {
-  console.error(
-    `Missing required environment variables: ${missingVars.join(', ')}`
-  )
-  // In development, throw error. In production, might want to handle gracefully
-  if (import.meta.env.DEV) {
-    throw new Error(
-      `Missing required environment variables: ${missingVars.join(', ')}`
-    )
-  }
-}
-```
-
----
-
-### 10. **Missing Error Boundaries** (P1)
-
-**Issue:** No React Error Boundaries implemented.
-
-**Impact:** If a component crashes, the entire app crashes.
+**Impact:** Poor user experience, no graceful error handling.
 
 **Recommendation:** Add error boundary component (see previous review for full implementation).
 
 ---
 
-### 11. **Avatar Utility - Recursive Call Risk** (P2)
+### 10. **API Proxy Query Parameter Handling** (P1)
 
-**Issue:** In `avatar.js`, `getDefaultAvatarUrl()` has a recursive call that could theoretically cause issues:
+**Issue:** The API proxy may not correctly handle query parameters when using the catch-all route.
 
+**Current Code (`api/setlist/[...path].js` line 22):**
 ```javascript
-export const getDefaultAvatarUrl = (name, size = 200) => {
-  if (!name) return getDefaultAvatarUrl('User', size)
-  // ...
-}
+const queryParams = new URLSearchParams(req.query).toString()
 ```
 
-**Problem:** If `name` is an empty string `''`, it will recursively call itself. While it will eventually resolve (since 'User' is truthy), it's not ideal.
+**Problem:** This includes the `path` parameter in the query string, which should be excluded.
 
-**Recommendation:** Make the check more explicit:
+**Recommendation:** Filter out the `path` parameter:
 ```javascript
-export const getDefaultAvatarUrl = (name, size = 200) => {
-  const displayName = name?.trim() || 'User'
-  
-  // Clean the name for URL
-  const cleanName = displayName.split(' ').slice(0, 2).join(' ')
-  
-  // Use UI Avatars service with custom colors matching our theme
-  const params = new URLSearchParams({
-    name: cleanName,
-    size: size.toString(),
-    background: '0D0C1D', // stage-black
-    color: 'C934E3', // electric-violet
-    bold: 'true',
-    font_size: '0.5',
-  })
-  
-  return `https://ui-avatars.com/api/?${params.toString()}`
-}
+const { path, ...queryParams } = req.query
+const apiPath = Array.isArray(path) ? path.join('/') : path
+const queryString = new URLSearchParams(queryParams).toString()
+const url = `${baseUrl}/${apiPath}${queryString ? `?${queryString}` : ''}`
 ```
 
 ---
 
-### 12. **Inconsistent Error Return Patterns** (P2)
-
-**Issue:** Services return errors inconsistently:
-- `auth.js`: Returns `{ user, error }` or `{ error }`
-- `concerts.js`: Returns `{ id, error }` or throws errors
-- `friends.js`: Returns `{ id, error }` or `{ error }`
-
-**Recommendation:** Standardize to `{ data, error }` pattern across all services.
-
----
-
-### 13. **Missing Input Validation** (P2)
+### 11. **Missing Input Validation in Services** (P1)
 
 **Issue:** Services don't validate inputs before Firestore operations.
 
 **Examples:**
 - `logConcert()` doesn't validate required fields
-- `sendFriendRequest()` checks for null but not for empty strings
 - No validation that `rating` is 1-5
+- No validation that dates are valid
 
-**Recommendation:** Add validation to all service functions.
+**Recommendation:** Add validation to `concerts.js`:
+```javascript
+export const logConcert = async (concertData) => {
+  // Validate required fields
+  if (!concertData.user_id) {
+    return { data: null, error: 'User ID is required' }
+  }
+  if (!concertData.setlistfm_id) {
+    return { data: null, error: 'Setlist.fm ID is required' }
+  }
+  if (concertData.rating && (concertData.rating < 1 || concertData.rating > 5)) {
+    return { data: null, error: 'Rating must be between 1 and 5' }
+  }
+  
+  // ... rest of implementation
+}
+```
 
 ---
 
-## 📋 Alignment with PROJECT_PLAN.md
+## 📋 Code Quality Issues (P2)
+
+### 12. **Inconsistent Error Return Patterns** (P2)
+
+**Issue:** Services return errors inconsistently:
+- `setlistAPI.js`: Throws errors
+- `concerts.js`: Returns `{ id, error }` or throws
+- `auth.js`: Returns `{ user, error }` or `{ error }`
+
+**Recommendation:** Standardize error handling pattern across all services.
+
+---
+
+### 13. **Hardcoded Artist in getRecentSetlists** (P2)
+
+**Issue:** `getRecentSetlists()` hardcodes "Taylor Swift" as the search term.
+
+**Current Code:**
+```javascript
+const data = await apiRequest('/search/setlists', {
+  artistName: 'Taylor Swift',
+  p: page.toString(),
+})
+```
+
+**Recommendation:** 
+- Use a list of popular artists
+- Or implement a proper "recent setlists" endpoint if available
+- Or cache popular artists in Firestore
+
+---
+
+### 14. **Missing Loading State Hooks** (P2)
+
+**Issue:** Components manage loading states individually. Could be abstracted into custom hooks.
+
+**Recommendation:** Create `useConcerts` hook:
+```javascript
+// src/hooks/useConcerts.js
+import { useState, useEffect } from 'react'
+import { getUserConcerts } from '../services/concerts'
+
+export const useConcerts = (userId) => {
+  const [concerts, setConcerts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    if (!userId) {
+      setLoading(false)
+      return
+    }
+
+    setLoading(true)
+    getUserConcerts(userId)
+      .then(setConcerts)
+      .catch(setError)
+      .finally(() => setLoading(false))
+  }, [userId])
+
+  return { concerts, loading, error }
+}
+```
+
+---
+
+### 15. **Placeholder searchUsers() Implementation** (P2)
+
+**Issue:** `users.js` still has placeholder `searchUsers()` function.
+
+**Recommendation:** Implement with Firestore query (see previous review for implementation).
+
+---
+
+## 🎨 UI/UX Issues (P2-P3)
+
+### 16. **Hardcoded Error Colors** (P3)
+
+**Issue:** Error messages use `text-red-500` which isn't in the design system.
+
+**Recommendation:** Add error color to Tailwind config or use design system color.
+
+---
+
+### 17. **Missing Loading Spinner Component** (P2)
+
+**Issue:** Loading states use inline spinner code. Should be a reusable component.
+
+**Recommendation:** Create `LoadingSpinner.jsx` component.
+
+---
+
+## ✅ Alignment with PROJECT_PLAN.md
 
 ### Completed ✅
 - ✅ Phase 1: Foundation
 - ✅ Phase 2: Firebase Setup
 - ✅ Phase 3: Authentication
 - ✅ Phase 4: Landing Page
+- ✅ Phase 5: Dashboard - **COMPLETE** (search working, recent concerts)
+- ✅ Phase 6: Concert Detail - **COMPLETE** (page implemented)
 
 ### In Progress 🚧
-- 🚧 Phase 5: Dashboard - Page exists but missing search functionality
-- ❌ Phase 6: Concert Detail - Not started
-- ❌ Phase 7: Log Concert - Not started
-- ❌ Phase 8: Profile - Not started
-- 🚧 Phase 9: Friends - Services exist but UI missing
+- 🚧 Phase 7: Log Concert - Services ready, page missing
+- 🚧 Phase 8: Profile - Services ready, page missing
+- 🚧 Phase 9: Friends - Services ready, page missing
 
 ---
 
 ## 🎯 Priority Recommendations
 
 ### Immediate (P0 - Block MVP)
-1. ✅ Create `setlistAPI.js` service
-2. ✅ Add Firestore indexes
-3. ✅ Implement missing pages (ConcertDetail, LogConcert, Profile, Friends)
-4. ✅ Implement missing components (ConcertCard, SearchBar, StarRating, etc.)
+1. ⚠️ **Fix API proxy environment variable** - Critical for production
+2. ⚠️ **Add Firestore indexes** - Required for queries
+3. ⚠️ **Create LogConcert page** - Core feature
+4. ⚠️ **Create Profile page** - Core feature
+5. ⚠️ **Create missing components** - StarRating, ReviewForm, LoggedConcertCard
+6. ⚠️ **Add LogConcert route** - Navigation broken
 
 ### High Priority (P1 - Before Production)
-5. ✅ Fix UserAvatar DOM manipulation anti-pattern
-6. ✅ Fix error handling in date helpers
-7. ✅ Remove duplicate color constants
-8. ✅ Implement `searchUsers()` properly
-9. ✅ Add environment variable validation
+7. ✅ Fix UserAvatar DOM manipulation
+8. ✅ Fix formatDate helper
+9. ✅ Remove duplicate color constants
 10. ✅ Add error boundaries
+11. ✅ Fix API proxy query handling
+12. ✅ Add input validation
 
 ### Medium Priority (P2 - Code Quality)
-11. ✅ Fix avatar utility recursive call
-12. ✅ Standardize error return patterns
-13. ✅ Add input validation
-14. ✅ Create loading state hooks
+13. ✅ Standardize error patterns
+14. ✅ Create custom hooks
+15. ✅ Implement searchUsers properly
+16. ✅ Fix hardcoded artist in getRecentSetlists
 
 ---
 
 ## 📊 Code Quality Score
 
-**Current State:** ⭐⭐⭐☆☆ (3/5)
+**Current State:** ⭐⭐⭐⭐☆ (4/5)
 
 **Breakdown:**
 - ✅ Project Setup: 5/5
-- ✅ Firebase Integration: 4/5
-- ✅ Authentication: 4/5
-- ⚠️ Feature Implementation: 2/5 (Foundation done, features missing)
-- ⚠️ Error Handling: 3/5
-- ⚠️ Code Quality: 3/5 (Some anti-patterns)
+- ✅ Firebase Integration: 5/5
+- ✅ Authentication: 5/5
+- ✅ Dashboard & Search: 5/5
+- ✅ Concert Detail: 5/5
+- ⚠️ Feature Implementation: 3/5 (Log, Profile, Friends missing)
+- ⚠️ Error Handling: 4/5
+- ⚠️ Code Quality: 4/5 (Some anti-patterns)
 - ✅ Documentation: 4/5
 
 **Target:** ⭐⭐⭐⭐⭐ (5/5) after addressing P0 and P1 issues.
@@ -625,19 +521,21 @@ export const getDefaultAvatarUrl = (name, size = 200) => {
 
 ## 🚀 Next Steps
 
-1. **Implement Setlist.fm API service** - Critical for dashboard
-2. **Add Firestore indexes** - Required for queries to work
-3. **Fix UserAvatar component** - Remove DOM manipulation
-4. **Build missing pages** - ConcertDetail, LogConcert, Profile, Friends
-5. **Build missing components** - ConcertCard, SearchBar, StarRating, etc.
-6. **Fix code quality issues** - Error handling, validation, etc.
-7. **Add error boundaries** - Better error handling
+1. **Fix API proxy env var** - Critical for production
+2. **Add Firestore indexes** - Deploy before production
+3. **Build LogConcert page** - Core MVP feature
+4. **Build Profile page** - Core MVP feature
+5. **Fix UserAvatar component** - Remove DOM manipulation
+6. **Add error boundaries** - Better error handling
+7. **Complete remaining features** - Friends page (optional for MVP)
 
 ---
 
 ## Additional Notes
 
-- Good progress on avatar utilities and UX improvements
-- The UserAvatar component needs refactoring to follow React best practices
-- Critical MVP features still need implementation
-- Code quality is generally good but has some anti-patterns to fix
+- Excellent progress on dashboard and search functionality
+- API integration is clean and well-structured
+- Code quality is generally good
+- Main blocker is missing pages for logging and profile
+- Consider adding TypeScript in the future for better type safety
+- The API proxy approach is good for avoiding CORS issues
