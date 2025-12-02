@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { getSetlist } from '../services/setlistAPI'
 import { formatDate } from '../utils/helpers'
+import NavBar from '../components/common/NavBar'
 import Modal from '../components/common/Modal'
 import LogConcertForm from '../components/concert/LogConcertForm'
 import UserConcertLog from '../components/concert/UserConcertLog'
@@ -18,6 +19,7 @@ const ConcertDetail = () => {
   const [logSuccess, setLogSuccess] = useState(false)
   const [refreshLogKey, setRefreshLogKey] = useState(0) // Trigger refresh of UserConcertLog
   const [existingLog, setExistingLog] = useState(null) // Store existing log for editing
+  const [hasCheckedLog, setHasCheckedLog] = useState(false) // Track if we've checked for existing log
 
   useEffect(() => {
     const loadSetlist = async () => {
@@ -29,6 +31,8 @@ const ConcertDetail = () => {
 
       setLoading(true)
       setError(null)
+      setHasCheckedLog(false) // Reset check state when concert changes
+      setExistingLog(null) // Reset existing log
 
       try {
         const data = await getSetlist(id)
@@ -46,25 +50,24 @@ const ConcertDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-stage-black flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-electric-violet"></div>
+      <div className="min-h-screen bg-stage-black">
+        <NavBar />
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-electric-violet"></div>
+        </div>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-stage-black p-8">
-        <div className="max-w-4xl mx-auto">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="mb-6 flex items-center gap-2 text-backstage-gray hover:text-setlist-white transition-colors"
-          >
-            <FaArrowLeft />
-            Back to Dashboard
-          </button>
-          <div className="bg-red-500 bg-opacity-20 border border-red-500 rounded-lg p-6 text-red-400">
-            {error}
+      <div className="min-h-screen bg-stage-black">
+        <NavBar />
+        <div className="p-8">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-red-500 bg-opacity-20 border border-red-500 rounded-lg p-6 text-red-400">
+              {error}
+            </div>
           </div>
         </div>
       </div>
@@ -73,17 +76,13 @@ const ConcertDetail = () => {
 
   if (!setlist) {
     return (
-      <div className="min-h-screen bg-stage-black p-8">
-        <div className="max-w-4xl mx-auto">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="mb-6 flex items-center gap-2 text-backstage-gray hover:text-setlist-white transition-colors"
-          >
-            <FaArrowLeft />
-            Back to Dashboard
-          </button>
-          <div className="text-center py-12">
-            <p className="text-backstage-gray text-lg">Concert not found.</p>
+      <div className="min-h-screen bg-stage-black">
+        <NavBar />
+        <div className="p-8">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center py-12">
+              <p className="text-backstage-gray text-lg">Concert not found.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -93,8 +92,10 @@ const ConcertDetail = () => {
   const formattedDate = formatDate(setlist.eventDate)
 
   return (
-    <div className="min-h-screen bg-stage-black p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-stage-black">
+      <NavBar />
+      <div className="p-4 md:p-8">
+        <div className="max-w-4xl mx-auto">
         {/* Back Button */}
         <button
           onClick={() => navigate('/dashboard')}
@@ -184,7 +185,7 @@ const ConcertDetail = () => {
             )}
           </div>
 
-          {/* User's Logged Concert Panel - Takes 1 column on large screens */}
+          {/* User's Logged Concert Panel or Log Button - Takes 1 column on large screens */}
           {setlist && (
             <div className="lg:col-span-1">
               <UserConcertLog
@@ -194,36 +195,43 @@ const ConcertDetail = () => {
                   setExistingLog(log)
                   setShowLogModal(true)
                 }}
-                onLogLoaded={(log) => setExistingLog(log)}
+                onLogLoaded={(log) => {
+                  setExistingLog(log)
+                  setHasCheckedLog(true)
+                }}
+                onLogNotFound={() => {
+                  setExistingLog(null)
+                  setHasCheckedLog(true)
+                }}
               />
+              {/* Show Log Button if user hasn't logged this concert and we've checked */}
+              {!logSuccess && !existingLog && hasCheckedLog && (
+                <div className="bg-backstage-gray bg-opacity-20 rounded-lg p-6 border border-backstage-gray">
+                  <button
+                    onClick={() => {
+                      // Clear existing log when opening modal for new log
+                      setExistingLog(null)
+                      setShowLogModal(true)
+                    }}
+                    className="w-full px-6 py-3 bg-electric-violet hover:bg-opacity-90 text-setlist-white rounded-lg font-medium transition-all shadow-lg shadow-electric-violet/50"
+                  >
+                    Log This Concert
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
 
-        {/* Log Concert Button */}
-        {!logSuccess && (
-          <div className="mt-6">
-            <button
-              onClick={() => {
-                // Clear existing log when opening modal for new log
-                setExistingLog(null)
-                setShowLogModal(true)
-              }}
-              className="w-full md:w-auto px-8 py-3 bg-electric-violet hover:bg-opacity-90 text-setlist-white rounded-lg font-medium transition-all shadow-lg shadow-electric-violet/50"
-            >
-              Log This Concert
-            </button>
-          </div>
-        )}
-
         {/* Success Message */}
         {logSuccess && (
-          <div className="mt-6 p-4 bg-laser-green bg-opacity-20 border border-laser-green rounded-lg">
+          <div className="lg:col-span-3 mt-6 p-4 bg-laser-green bg-opacity-20 border border-laser-green rounded-lg">
             <p className="text-laser-green mb-2">Concert logged successfully!</p>
             <button
               onClick={() => {
                 setRefreshLogKey(prev => prev + 1) // Refresh the UserConcertLog panel
                 setLogSuccess(false)
+                setHasCheckedLog(false) // Reset to allow re-check
               }}
               className="text-laser-green hover:underline text-sm"
             >
@@ -251,6 +259,7 @@ const ConcertDetail = () => {
             setShowLogModal(false)
             setRefreshLogKey(prev => prev + 1) // Refresh UserConcertLog panel
             setExistingLog(null) // Clear existing log to refetch
+            setHasCheckedLog(false) // Reset to allow re-check
           }}
           onCancel={() => {
             setShowLogModal(false)
@@ -258,6 +267,7 @@ const ConcertDetail = () => {
           }}
         />
       </Modal>
+      </div>
     </div>
   )
 }

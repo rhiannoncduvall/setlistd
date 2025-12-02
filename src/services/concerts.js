@@ -42,6 +42,7 @@ export const getUserConcerts = async (userId) => {
 
   try {
     const concertsRef = collection(db, 'concerts')
+    // Try query with event_date ordering first
     const q = query(
       concertsRef,
       where('user_id', '==', userId),
@@ -60,8 +61,60 @@ export const getUserConcerts = async (userId) => {
     
     return concerts
   } catch (error) {
-    console.error('Error getting user concerts:', error)
-    throw error
+    // Check if error is about missing index
+    if (error.code === 'failed-precondition' || error.message?.includes('index')) {
+      console.warn('Firestore index not found, using fallback query:', error.message)
+      // Fallback: query without orderBy, then sort in memory
+      try {
+        const concertsRef = collection(db, 'concerts')
+        const simpleQuery = query(
+          concertsRef,
+          where('user_id', '==', userId)
+        )
+        const querySnapshot = await getDocs(simpleQuery)
+        const concerts = []
+        
+        querySnapshot.forEach((doc) => {
+          concerts.push({
+            id: doc.id,
+            ...doc.data(),
+          })
+        })
+        
+        // Sort in memory by event_date (newest first)
+        concerts.sort((a, b) => {
+          let dateA, dateB
+          
+          // Handle Firestore Timestamp
+          if (a.event_date?.toDate) {
+            dateA = a.event_date.toDate()
+          } else if (a.event_date) {
+            dateA = new Date(a.event_date)
+          } else {
+            dateA = new Date(0) // Put items without dates at the end
+          }
+          
+          if (b.event_date?.toDate) {
+            dateB = b.event_date.toDate()
+          } else if (b.event_date) {
+            dateB = new Date(b.event_date)
+          } else {
+            dateB = new Date(0)
+          }
+          
+          return dateB.getTime() - dateA.getTime() // Descending order
+        })
+        
+        return concerts
+      } catch (fallbackError) {
+        console.error('Fallback query also failed:', fallbackError)
+        throw error // Throw original error
+      }
+    } else {
+      // Other errors, throw as-is
+      console.error('Error getting user concerts:', error)
+      throw error
+    }
   }
 }
 

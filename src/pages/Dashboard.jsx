@@ -1,7 +1,7 @@
 // Dashboard Page (Protected)
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import GoogleSignIn from '../components/common/GoogleSignIn'
+import NavBar from '../components/common/NavBar'
 import SearchBar from '../components/common/SearchBar'
 import ConcertCard from '../components/concert/ConcertCard'
 import { searchSetlists, getRecentSetlists } from '../services/setlistAPI'
@@ -75,11 +75,12 @@ const Dashboard = () => {
   const showEmptyState = !isLoadingRecent && !isSearching && displaySetlists.length === 0
 
   return (
-    <div className="min-h-screen bg-stage-black p-4 md:p-8">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8 gap-4">
-          <div>
+    <div className="min-h-screen bg-stage-black">
+      <NavBar />
+      <div className="p-4 md:p-8">
+        <div className="max-w-6xl mx-auto">
+          {/* Header */}
+          <div className="mb-8">
             <h1 className="text-4xl font-display text-electric-violet mb-2">
               Dashboard
             </h1>
@@ -87,8 +88,6 @@ const Dashboard = () => {
               Welcome back, {userProfile?.display_name || user?.displayName || 'User'}!
             </p>
           </div>
-          <GoogleSignIn />
-        </div>
 
         {/* Search Bar */}
         <div className="mb-8">
@@ -168,6 +167,7 @@ const Dashboard = () => {
             )}
           </>
         )}
+        </div>
       </div>
     </div>
   )

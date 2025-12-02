@@ -4,6 +4,7 @@ import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import ConcertDetail from './pages/ConcertDetail'
 import LogConcert from './pages/LogConcert'
+import Profile from './pages/Profile'
 import ProtectedRoute from './components/common/ProtectedRoute'
 
 function App() {
@@ -33,6 +34,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <LogConcert />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
               </ProtectedRoute>
             }
           />

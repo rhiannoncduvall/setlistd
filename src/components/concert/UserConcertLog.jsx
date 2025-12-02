@@ -6,7 +6,7 @@ import StarRating from '../common/StarRating'
 import { formatDateShort } from '../../utils/helpers'
 import { FaStar, FaEdit } from 'react-icons/fa'
 
-const UserConcertLog = ({ setlistfmId, onEdit, onLogLoaded }) => {
+const UserConcertLog = ({ setlistfmId, onEdit, onLogLoaded, onLogNotFound }) => {
   const { user } = useAuth()
   const [loggedConcert, setLoggedConcert] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -22,12 +22,22 @@ const UserConcertLog = ({ setlistfmId, onEdit, onLogLoaded }) => {
       try {
         const concert = await getUserLoggedConcert(user.uid, setlistfmId)
         setLoggedConcert(concert)
-        // Notify parent component of the logged concert
-        if (onLogLoaded && concert) {
-          onLogLoaded(concert)
+        // Notify parent component of the logged concert or lack thereof
+        if (concert) {
+          if (onLogLoaded) {
+            onLogLoaded(concert)
+          }
+        } else {
+          if (onLogNotFound) {
+            onLogNotFound()
+          }
         }
       } catch (error) {
         console.error('Error checking logged concert:', error)
+        // On error, also notify that no log was found
+        if (onLogNotFound) {
+          onLogNotFound()
+        }
       } finally {
         setLoading(false)
       }
