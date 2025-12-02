@@ -7,6 +7,7 @@ import {
   getDocs,
   doc,
   updateDoc,
+  deleteDoc,
   serverTimestamp,
 } from 'firebase/firestore'
 import { db } from './firebase'
@@ -127,6 +128,23 @@ export const getPendingFriendRequests = async (userId) => {
   } catch (error) {
     console.error('Error getting pending friend requests:', error)
     throw error
+  }
+}
+
+/**
+ * Remove/delete a friend relationship
+ * Can be used to decline friend requests or unfriend someone
+ */
+export const removeFriend = async (friendRelationshipId) => {
+  if (!friendRelationshipId) return { error: 'Friend relationship ID is required' }
+
+  try {
+    const friendRef = doc(db, 'friends', friendRelationshipId)
+    await deleteDoc(friendRef)
+    return { error: null }
+  } catch (error) {
+    console.error('Error removing friend:', error)
+    return { error: error.message }
   }
 }
 

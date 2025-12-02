@@ -1,14 +1,26 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import Landing from './pages/Landing'
+import Dashboard from './pages/Dashboard'
+import ProtectedRoute from './components/common/ProtectedRoute'
 
 function App() {
   return (
-    <Router>
-      <div className="min-h-screen bg-stage-black">
+    <AuthProvider>
+      <Router>
         <Routes>
-          <Route path="/" element={<div className="p-8"><h1 className="text-4xl font-display text-electric-violet">Setlistd</h1><p className="text-setlist-white mt-4">Coming soon...</p></div>} />
+          <Route path="/" element={<Landing />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
-      </div>
-    </Router>
+      </Router>
+    </AuthProvider>
   )
 }
 
