@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext'
 import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import ConcertDetail from './pages/ConcertDetail'
+import LogConcert from './pages/LogConcert'
 import ProtectedRoute from './components/common/ProtectedRoute'
 
 function App() {
@@ -24,6 +25,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <ConcertDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/log-concert/:id"
+            element={
+              <ProtectedRoute>
+                <LogConcert />
               </ProtectedRoute>
             }
           />

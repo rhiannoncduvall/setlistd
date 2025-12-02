@@ -14,8 +14,7 @@ const ConcertCard = ({ setlist }) => {
     tour,
   } = setlist
 
-  const date = eventDate ? new Date(eventDate) : null
-  const formattedDate = date ? formatDateShort(date) : 'Date TBD'
+  const formattedDate = formatDateShort(eventDate)
 
   return (
     <Link

@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { getSetlist } from '../services/setlistAPI'
 import { formatDate } from '../utils/helpers'
+import Modal from '../components/common/Modal'
+import LogConcertForm from '../components/concert/LogConcertForm'
 import { FaCalendarAlt, FaMapMarkerAlt, FaMusic, FaArrowLeft } from 'react-icons/fa'
 
 const ConcertDetail = () => {
@@ -11,6 +13,8 @@ const ConcertDetail = () => {
   const [setlist, setSetlist] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [showLogModal, setShowLogModal] = useState(false)
+  const [logSuccess, setLogSuccess] = useState(false)
 
   useEffect(() => {
     const loadSetlist = async () => {
@@ -83,8 +87,7 @@ const ConcertDetail = () => {
     )
   }
 
-  const date = setlist.eventDate ? new Date(setlist.eventDate) : null
-  const formattedDate = date ? formatDate(date) : 'Date TBD'
+  const formattedDate = formatDate(setlist.eventDate)
 
   return (
     <div className="min-h-screen bg-stage-black p-4 md:p-8">
@@ -176,14 +179,43 @@ const ConcertDetail = () => {
 
         {/* Log Concert Button */}
         <div className="mt-6">
-          <button
-            onClick={() => navigate(`/log-concert/${id}`)}
-            className="w-full md:w-auto px-8 py-3 bg-electric-violet hover:bg-opacity-90 text-setlist-white rounded-lg font-medium transition-all shadow-lg shadow-electric-violet/50"
-          >
-            Log This Concert
-          </button>
+          {logSuccess ? (
+            <div className="p-4 bg-laser-green bg-opacity-20 border border-laser-green rounded-lg">
+              <p className="text-laser-green mb-2">Concert logged successfully!</p>
+              <button
+                onClick={() => navigate('/profile')}
+                className="text-laser-green hover:underline text-sm"
+              >
+                View your logged concerts →
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setShowLogModal(true)}
+              className="w-full md:w-auto px-8 py-3 bg-electric-violet hover:bg-opacity-90 text-setlist-white rounded-lg font-medium transition-all shadow-lg shadow-electric-violet/50"
+            >
+              Log This Concert
+            </button>
+          )}
         </div>
       </div>
+
+      {/* Log Concert Modal */}
+      <Modal
+        isOpen={showLogModal}
+        onClose={() => setShowLogModal(false)}
+        title="Log This Concert"
+        size="md"
+      >
+        <LogConcertForm
+          setlist={setlist}
+          onSuccess={() => {
+            setLogSuccess(true)
+            setShowLogModal(false)
+          }}
+          onCancel={() => setShowLogModal(false)}
+        />
+      </Modal>
     </div>
   )
 }
