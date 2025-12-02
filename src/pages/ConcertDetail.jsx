@@ -5,6 +5,7 @@ import { getSetlist } from '../services/setlistAPI'
 import { formatDate } from '../utils/helpers'
 import Modal from '../components/common/Modal'
 import LogConcertForm from '../components/concert/LogConcertForm'
+import UserConcertLog from '../components/concert/UserConcertLog'
 import { FaCalendarAlt, FaMapMarkerAlt, FaMusic, FaArrowLeft } from 'react-icons/fa'
 
 const ConcertDetail = () => {
@@ -15,6 +16,8 @@ const ConcertDetail = () => {
   const [error, setError] = useState(null)
   const [showLogModal, setShowLogModal] = useState(false)
   const [logSuccess, setLogSuccess] = useState(false)
+  const [refreshLogKey, setRefreshLogKey] = useState(0) // Trigger refresh of UserConcertLog
+  const [existingLog, setExistingLog] = useState(null) // Store existing log for editing
 
   useEffect(() => {
     const loadSetlist = async () => {
@@ -138,82 +141,121 @@ const ConcertDetail = () => {
           )}
         </div>
 
-        {/* Setlist */}
-        {setlist.sets && setlist.sets.set && setlist.sets.set.length > 0 ? (
-          <div className="bg-backstage-gray bg-opacity-20 rounded-lg p-6">
-            <h2 className="text-2xl font-display text-setlist-white mb-4">Setlist</h2>
-            {setlist.sets.set.map((set, setIndex) => (
-              <div key={setIndex} className="mb-6">
-                {set.name && (
-                  <h3 className="text-lg font-display text-electric-violet mb-2">
-                    {set.name}
-                  </h3>
-                )}
-                {set.song && (
-                  <ol className="list-decimal list-inside space-y-2">
-                    {set.song.map((song, songIndex) => (
-                      <li key={songIndex} className="text-setlist-white">
-                        {song.name}
-                        {song.cover && (
-                          <span className="text-backstage-gray text-sm ml-2">
-                            (Cover: {song.cover.name})
-                          </span>
-                        )}
-                        {song.info && (
-                          <span className="text-backstage-gray text-sm ml-2">
-                            ({song.info})
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                )}
+        {/* Setlist and User Log Side by Side */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          {/* Setlist - Takes 2 columns on large screens */}
+          <div className="lg:col-span-2">
+            {setlist.sets && setlist.sets.set && setlist.sets.set.length > 0 ? (
+              <div className="bg-backstage-gray bg-opacity-20 rounded-lg p-6">
+                <h2 className="text-2xl font-display text-setlist-white mb-4">Setlist</h2>
+                {setlist.sets.set.map((set, setIndex) => (
+                  <div key={setIndex} className="mb-6">
+                    {set.name && (
+                      <h3 className="text-lg font-display text-electric-violet mb-2">
+                        {set.name}
+                      </h3>
+                    )}
+                    {set.song && (
+                      <ol className="list-decimal list-inside space-y-2">
+                        {set.song.map((song, songIndex) => (
+                          <li key={songIndex} className="text-setlist-white">
+                            {song.name}
+                            {song.cover && (
+                              <span className="text-backstage-gray text-sm ml-2">
+                                (Cover: {song.cover.name})
+                              </span>
+                            )}
+                            {song.info && (
+                              <span className="text-backstage-gray text-sm ml-2">
+                                ({song.info})
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : (
+              <div className="bg-backstage-gray bg-opacity-20 rounded-lg p-6 text-center">
+                <p className="text-backstage-gray">Setlist not available for this concert.</p>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="bg-backstage-gray bg-opacity-20 rounded-lg p-6 text-center">
-            <p className="text-backstage-gray">Setlist not available for this concert.</p>
-          </div>
-        )}
+
+          {/* User's Logged Concert Panel - Takes 1 column on large screens */}
+          {setlist && (
+            <div className="lg:col-span-1">
+              <UserConcertLog
+                key={refreshLogKey}
+                setlistfmId={setlist.id}
+                onEdit={(log) => {
+                  setExistingLog(log)
+                  setShowLogModal(true)
+                }}
+                onLogLoaded={(log) => setExistingLog(log)}
+              />
+            </div>
+          )}
+        </div>
 
         {/* Log Concert Button */}
-        <div className="mt-6">
-          {logSuccess ? (
-            <div className="p-4 bg-laser-green bg-opacity-20 border border-laser-green rounded-lg">
-              <p className="text-laser-green mb-2">Concert logged successfully!</p>
-              <button
-                onClick={() => navigate('/profile')}
-                className="text-laser-green hover:underline text-sm"
-              >
-                View your logged concerts →
-              </button>
-            </div>
-          ) : (
+        {!logSuccess && (
+          <div className="mt-6">
             <button
-              onClick={() => setShowLogModal(true)}
+              onClick={() => {
+                // Clear existing log when opening modal for new log
+                setExistingLog(null)
+                setShowLogModal(true)
+              }}
               className="w-full md:w-auto px-8 py-3 bg-electric-violet hover:bg-opacity-90 text-setlist-white rounded-lg font-medium transition-all shadow-lg shadow-electric-violet/50"
             >
               Log This Concert
             </button>
-          )}
-        </div>
+          </div>
+        )}
+
+        {/* Success Message */}
+        {logSuccess && (
+          <div className="mt-6 p-4 bg-laser-green bg-opacity-20 border border-laser-green rounded-lg">
+            <p className="text-laser-green mb-2">Concert logged successfully!</p>
+            <button
+              onClick={() => {
+                setRefreshLogKey(prev => prev + 1) // Refresh the UserConcertLog panel
+                setLogSuccess(false)
+              }}
+              className="text-laser-green hover:underline text-sm"
+            >
+              View your log above
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Log Concert Modal */}
       <Modal
         isOpen={showLogModal}
-        onClose={() => setShowLogModal(false)}
-        title="Log This Concert"
+        onClose={() => {
+          setShowLogModal(false)
+          setExistingLog(null) // Clear when closing
+        }}
+        title={existingLog ? "Edit Your Concert Log" : "Log This Concert"}
         size="md"
       >
         <LogConcertForm
           setlist={setlist}
+          existingLog={existingLog}
           onSuccess={() => {
             setLogSuccess(true)
             setShowLogModal(false)
+            setRefreshLogKey(prev => prev + 1) // Refresh UserConcertLog panel
+            setExistingLog(null) // Clear existing log to refetch
           }}
-          onCancel={() => setShowLogModal(false)}
+          onCancel={() => {
+            setShowLogModal(false)
+            setExistingLog(null) // Clear when canceling
+          }}
         />
       </Modal>
     </div>

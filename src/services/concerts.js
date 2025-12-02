@@ -120,3 +120,35 @@ export const deleteConcert = async (concertId) => {
   }
 }
 
+/**
+ * Check if user has logged a specific concert by setlistfm_id
+ * @param {string} userId - User ID
+ * @param {string} setlistfmId - Setlist.fm concert ID
+ * @returns {Promise<object|null>} Logged concert data or null if not found
+ */
+export const getUserLoggedConcert = async (userId, setlistfmId) => {
+  if (!userId || !setlistfmId) return null
+
+  try {
+    const concertsRef = collection(db, 'concerts')
+    const q = query(
+      concertsRef,
+      where('user_id', '==', userId),
+      where('setlistfm_id', '==', setlistfmId)
+    )
+
+    const querySnapshot = await getDocs(q)
+    
+    if (!querySnapshot.empty) {
+      // Return the first match (user should only have one log per concert)
+      const doc = querySnapshot.docs[0]
+      return { id: doc.id, ...doc.data() }
+    }
+    
+    return null
+  } catch (error) {
+    console.error('Error checking user logged concert:', error)
+    throw error
+  }
+}
+

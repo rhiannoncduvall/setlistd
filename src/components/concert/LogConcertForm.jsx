@@ -1,18 +1,26 @@
 // Log Concert Form Component (for use in modal)
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { logConcert } from '../../services/concerts'
+import { logConcert, updateConcert } from '../../services/concerts'
 import StarRating from '../common/StarRating'
 import ReviewForm from '../common/ReviewForm'
 import { formatDate, parseSetlistDate } from '../../utils/helpers'
 import { FaMusic, FaMapMarkerAlt, FaCalendarAlt } from 'react-icons/fa'
 
-const LogConcertForm = ({ setlist, onSuccess, onCancel }) => {
+const LogConcertForm = ({ setlist, onSuccess, onCancel, existingLog = null }) => {
   const { user } = useAuth()
-  const [rating, setRating] = useState(0)
-  const [review, setReview] = useState('')
+  const [rating, setRating] = useState(existingLog?.rating || 0)
+  const [review, setReview] = useState(existingLog?.review || '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+
+  // Update form when existingLog changes
+  useEffect(() => {
+    if (existingLog) {
+      setRating(existingLog.rating || 0)
+      setReview(existingLog.review || '')
+    }
+  }, [existingLog])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -47,30 +55,52 @@ const LogConcertForm = ({ setlist, onSuccess, onCancel }) => {
         eventDate = new Date()
       }
 
-      const concertData = {
-        setlistfm_id: setlist.id,
-        user_id: user.uid,
-        event_date: eventDate,
-        rating: rating,
-        review: review.trim() || '',
-        // Cache concert data
-        artist_name: setlist.artist?.name || 'Unknown Artist',
-        artist_mbid: setlist.artist?.mbid || '',
-        venue_name: setlist.venue?.name || '',
-        venue_city: setlist.venue?.city?.name || '',
-        venue_country: setlist.venue?.city?.country?.name || '',
-        tour_name: setlist.tour?.name || '',
-      }
-
-      const result = await logConcert(concertData)
-
-      if (result.error) {
-        setError(result.error)
-        setSaving(false)
+      // If editing existing log, update it; otherwise create new
+      if (existingLog && existingLog.id) {
+        // Update existing concert log
+        const updates = {
+          rating: rating,
+          review: review.trim() || '',
+        }
+        
+        const result = await updateConcert(existingLog.id, updates)
+        
+        if (result.error) {
+          setError(result.error)
+          setSaving(false)
+        } else {
+          // Call success callback
+          if (onSuccess) {
+            onSuccess()
+          }
+        }
       } else {
-        // Call success callback
-        if (onSuccess) {
-          onSuccess()
+        // Create new concert log
+        const concertData = {
+          setlistfm_id: setlist.id,
+          user_id: user.uid,
+          event_date: eventDate,
+          rating: rating,
+          review: review.trim() || '',
+          // Cache concert data
+          artist_name: setlist.artist?.name || 'Unknown Artist',
+          artist_mbid: setlist.artist?.mbid || '',
+          venue_name: setlist.venue?.name || '',
+          venue_city: setlist.venue?.city?.name || '',
+          venue_country: setlist.venue?.city?.country?.name || '',
+          tour_name: setlist.tour?.name || '',
+        }
+
+        const result = await logConcert(concertData)
+
+        if (result.error) {
+          setError(result.error)
+          setSaving(false)
+        } else {
+          // Call success callback
+          if (onSuccess) {
+            onSuccess()
+          }
         }
       }
     } catch (err) {
@@ -157,7 +187,7 @@ const LogConcertForm = ({ setlist, onSuccess, onCancel }) => {
             disabled={saving || rating === 0}
             className="px-8 py-3 bg-electric-violet hover:bg-opacity-90 text-setlist-white rounded-lg font-medium transition-all shadow-lg shadow-electric-violet/50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? 'Saving...' : 'Save Concert'}
+            {saving ? 'Saving...' : existingLog ? 'Update Concert' : 'Save Concert'}
           </button>
           {onCancel && (
             <button
