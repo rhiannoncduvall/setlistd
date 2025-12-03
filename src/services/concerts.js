@@ -205,3 +205,68 @@ export const getUserLoggedConcert = async (userId, setlistfmId) => {
   }
 }
 
+/**
+ * Get all reviews for a specific concert (by setlistfm_id)
+ * @param {string} setlistfmId - Setlist.fm concert ID
+ * @returns {Promise<Array>} Array of all concert reviews
+ */
+export const getConcertReviews = async (setlistfmId) => {
+  if (!setlistfmId) return []
+
+  try {
+    const concertsRef = collection(db, 'concerts')
+    const q = query(
+      concertsRef,
+      where('setlistfm_id', '==', setlistfmId),
+      orderBy('created_at', 'desc')
+    )
+
+    const querySnapshot = await getDocs(q)
+    const reviews = []
+
+    querySnapshot.forEach((doc) => {
+      reviews.push({
+        id: doc.id,
+        ...doc.data(),
+      })
+    })
+
+    return reviews
+  } catch (error) {
+    // If index error, try without orderBy
+    if (error.code === 'failed-precondition' || error.message?.includes('index')) {
+      console.warn('Index not available, using fallback query')
+      try {
+        const concertsRef = collection(db, 'concerts')
+        const simpleQuery = query(
+          concertsRef,
+          where('setlistfm_id', '==', setlistfmId)
+        )
+        const querySnapshot = await getDocs(simpleQuery)
+        const reviews = []
+
+        querySnapshot.forEach((doc) => {
+          reviews.push({
+            id: doc.id,
+            ...doc.data(),
+          })
+        })
+
+        // Sort by created_at in memory
+        reviews.sort((a, b) => {
+          const dateA = a.created_at?.toDate ? a.created_at.toDate() : new Date(a.created_at || 0)
+          const dateB = b.created_at?.toDate ? b.created_at.toDate() : new Date(b.created_at || 0)
+          return dateB - dateA
+        })
+
+        return reviews
+      } catch (fallbackError) {
+        console.error('Fallback query also failed:', fallbackError)
+        throw error
+      }
+    }
+    console.error('Error getting concert reviews:', error)
+    throw error
+  }
+}
+

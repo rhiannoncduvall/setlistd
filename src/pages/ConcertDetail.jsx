@@ -7,6 +7,7 @@ import NavBar from '../components/common/NavBar'
 import Modal from '../components/common/Modal'
 import LogConcertForm from '../components/concert/LogConcertForm'
 import UserConcertLog from '../components/concert/UserConcertLog'
+import ConcertReviews from '../components/concert/ConcertReviews'
 import { FaCalendarAlt, FaMapMarkerAlt, FaMusic, FaArrowLeft } from 'react-icons/fa'
 
 const ConcertDetail = () => {
@@ -239,6 +240,13 @@ const ConcertDetail = () => {
             </div>
           )}
         </div>
+
+        {/* All Reviews Section */}
+        {setlist && (
+          <div className="mt-8">
+            <ConcertReviews setlistfmId={setlist.id} />
+          </div>
+        )}
       </div>
 
       {/* Log Concert Modal */}
