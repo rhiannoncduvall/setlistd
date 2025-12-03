@@ -105,6 +105,23 @@ const ConcertDetail = () => {
           Back to Dashboard
         </button>
 
+        {/* Success Message */}
+        {logSuccess && (
+          <div className="mb-6 p-4 bg-laser-green bg-opacity-20 border border-laser-green rounded-lg">
+            <p className="text-laser-green mb-2">Concert logged successfully!</p>
+            <button
+              onClick={() => {
+                setRefreshLogKey(prev => prev + 1) // Refresh the UserConcertLog panel
+                setLogSuccess(false)
+                setHasCheckedLog(false) // Reset to allow re-check
+              }}
+              className="text-laser-green hover:underline text-sm"
+            >
+              View your log below
+            </button>
+          </div>
+        )}
+
         {/* Concert Header */}
         <div className="bg-backstage-gray bg-opacity-20 rounded-lg p-6 mb-6">
           <div className="flex items-center gap-2 mb-4">
@@ -222,23 +239,6 @@ const ConcertDetail = () => {
             </div>
           )}
         </div>
-
-        {/* Success Message */}
-        {logSuccess && (
-          <div className="lg:col-span-3 mt-6 p-4 bg-laser-green bg-opacity-20 border border-laser-green rounded-lg">
-            <p className="text-laser-green mb-2">Concert logged successfully!</p>
-            <button
-              onClick={() => {
-                setRefreshLogKey(prev => prev + 1) // Refresh the UserConcertLog panel
-                setLogSuccess(false)
-                setHasCheckedLog(false) // Reset to allow re-check
-              }}
-              className="text-laser-green hover:underline text-sm"
-            >
-              View your log above
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Log Concert Modal */}

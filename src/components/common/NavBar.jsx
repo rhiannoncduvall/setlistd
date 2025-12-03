@@ -2,7 +2,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import GoogleSignIn from './GoogleSignIn'
-import { FaHome, FaUser, FaMusic } from 'react-icons/fa'
+import { FaHome, FaUser, FaMusic, FaUserFriends } from 'react-icons/fa'
 
 const NavBar = () => {
   const { user } = useAuth()
@@ -50,6 +50,17 @@ const NavBar = () => {
             >
               <FaUser />
               <span>Profile</span>
+            </Link>
+            <Link
+              to="/friends"
+              className={`flex items-center gap-2 transition-colors ${
+                isActive('/friends')
+                  ? 'text-laser-green'
+                  : 'text-backstage-gray hover:text-setlist-white'
+              }`}
+            >
+              <FaUserFriends />
+              <span>Friends</span>
             </Link>
             <div className="ml-4">
               <GoogleSignIn />

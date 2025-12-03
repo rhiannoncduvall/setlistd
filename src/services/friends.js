@@ -70,23 +70,37 @@ export const acceptFriendRequest = async (friendRequestId) => {
 }
 
 /**
- * Get user's friends
+ * Get user's friends (both directions - where user sent request and where user received request)
  */
 export const getUserFriends = async (userId) => {
   if (!userId) return []
 
   try {
     const friendsRef = collection(db, 'friends')
-    const q = query(
+    const friends = []
+
+    // Query 1: Friends where user is the sender (user_id == userId)
+    const sentQuery = query(
       friendsRef,
       where('user_id', '==', userId),
       where('status', '==', 'accepted')
     )
+    const sentSnapshot = await getDocs(sentQuery)
+    sentSnapshot.forEach((doc) => {
+      friends.push({
+        id: doc.id,
+        ...doc.data(),
+      })
+    })
 
-    const querySnapshot = await getDocs(q)
-    const friends = []
-
-    querySnapshot.forEach((doc) => {
+    // Query 2: Friends where user is the recipient (friend_id == userId)
+    const receivedQuery = query(
+      friendsRef,
+      where('friend_id', '==', userId),
+      where('status', '==', 'accepted')
+    )
+    const receivedSnapshot = await getDocs(receivedQuery)
+    receivedSnapshot.forEach((doc) => {
       friends.push({
         id: doc.id,
         ...doc.data(),

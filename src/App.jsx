@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard'
 import ConcertDetail from './pages/ConcertDetail'
 import LogConcert from './pages/LogConcert'
 import Profile from './pages/Profile'
+import Friends from './pages/Friends'
 import ProtectedRoute from './components/common/ProtectedRoute'
 
 function App() {
@@ -42,6 +43,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/friends"
+            element={
+              <ProtectedRoute>
+                <Friends />
               </ProtectedRoute>
             }
           />
