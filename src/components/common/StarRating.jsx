@@ -62,3 +62,5 @@ const StarRating = ({ rating = 0, onRatingChange, disabled = false }) => {
 
 export default StarRating
 
+
+
