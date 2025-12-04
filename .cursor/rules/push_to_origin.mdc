@@ -1,0 +1,79 @@
+---
+alwaysApply: true
+---
+# Pre-Push Security Checklist
+
+Before pushing any code to origin, you MUST perform these security checks:
+
+## 1. Secret Detection (REQUIRED)
+
+Run these checks before every push:
+
+```bash
+# Check for exposed API keys, tokens, and secrets
+git diff --cached --name-only | xargs grep -l -E "(AIza[0-9A-Za-z_-]{35}|api[_-]?key|apikey|secret|password|token|credential)" --include="*.js" --include="*.jsx" --include="*.ts" --include="*.tsx" --include="*.json" --include="*.env*" 2>/dev/null
+```
+
+## 2. Files That Should NEVER Be Committed
+
+Block the push if any of these files are staged:
+- `.env` / `.env.local` / `.env.*.local` - Environment variables with secrets
+- `*.pem` / `*.key` - Private keys
+- `serviceAccountKey.json` - Firebase service account
+- `credentials.json` - Google credentials
+- `node_modules/` - Dependencies (should be in .gitignore)
+
+## 3. Pre-Push Verification Steps
+
+Before executing `git push`, always:
+
+1. **Check git status**: `git status` - Review what's being pushed
+2. **Check staged files**: `git diff --cached --name-only` - List files to be committed
+3. **Scan for secrets**: Search for patterns like:
+   - `AIza` (Google API keys)
+   - `sk-` (OpenAI keys)
+   - `ghp_` (GitHub tokens)
+   - `-----BEGIN` (Private keys)
+   - Hardcoded `apiKey:`, `password:`, `secret:`
+
+4. **Verify .gitignore**: Ensure sensitive files are ignored:
+   ```
+   .env
+   .env.local
+   .env*.local
+   *.key
+   *.pem
+   serviceAccountKey.json
+   ```
+
+## 4. If Secrets Are Detected
+
+**DO NOT PUSH.** Instead:
+1. Remove the file from staging: `git reset HEAD <file>`
+2. Add to .gitignore if not already there
+3. If already committed, use `git filter-branch` or BFG to remove from history
+4. Notify the user that secrets were detected
+
+## 5. Safe Push Confirmation
+
+Only push after confirming:
+- [ ] No secrets in staged files
+- [ ] No .env files being committed
+- [ ] No private keys or credentials
+- [ ] .gitignore is properly configured
+
+## Example Pre-Push Workflow
+
+```bash
+# 1. Check status
+git status
+
+# 2. Scan for secrets in staged files
+git diff --cached | grep -iE "(apikey|api_key|secret|password|token|AIza)" || echo "No secrets found"
+
+# 3. Check for sensitive files
+git diff --cached --name-only | grep -E "\.(env|pem|key)$|credentials|serviceAccount" || echo "No sensitive files"
+
+# 4. If all clear, proceed with push
+git push origin <branch>
+```

@@ -25,6 +25,25 @@ dist-ssr
 
 # Environment variables
 .env
+.env.*
 .env.local
 .env.production.local
 .env.development.local
+*.local
+
+# Security - Never commit these
+*.pem
+*.key
+*.p12
+*.pfx
+serviceAccountKey.json
+*-credentials.json
+credentials.json
+firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+
+# Secrets
+secrets/
+.secrets
+*.secret
