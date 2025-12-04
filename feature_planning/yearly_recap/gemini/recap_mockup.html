@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setlistd - 2024 Recap Mockup</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'stage-black': '#0D0C1D',
+                        'electric-violet': '#C934E3',
+                        'laser-green': '#37FF8C',
+                        'setlist-white': '#EDEDED',
+                        'backstage-gray': '#7A788E',
+                        'backstage-black': '#0D0C1D', // Assuming this maps to stage-black or similar dark
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'display': ['Rajdhani', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0D0C1D; /* stage-black */
+        }
+    </style>
+</head>
+<body class="text-setlist-white font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Fake Navbar -->
+    <nav class="border-b border-white/10 bg-stage-black/80 backdrop-blur-md fixed w-full z-50 top-0">
+        <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="text-2xl font-display font-bold tracking-tighter text-white">
+                SETLIST<span class="text-laser-green">D</span>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-gray-700 border border-white/20 overflow-hidden">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="User" class="w-full h-full object-cover">
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 pt-24 pb-20 px-4 max-w-md mx-auto w-full">
+        
+        <!-- Back Button -->
+        <button class="text-backstage-gray hover:text-laser-green mb-6 flex items-center gap-2 transition-colors group">
+            <i class="fa-solid fa-arrow-left transform group-hover:-translate-x-1 transition-transform"></i> 
+            <span class="text-sm font-medium">Back to Profile</span>
+        </button>
+
+        <!-- Hero Section -->
+        <div class="relative bg-gradient-to-br from-laser-green/10 to-purple-900/20 p-8 rounded-3xl border border-laser-green/20 text-center mb-8 overflow-hidden">
+            <!-- Decorative background glow -->
+            <div class="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-b from-laser-green/5 to-transparent opacity-30 rotate-12 pointer-events-none"></div>
+            
+            <div class="relative z-10">
+                <h1 class="text-7xl font-display font-bold text-transparent bg-clip-text bg-gradient-to-r from-laser-green via-white to-laser-green drop-shadow-[0_0_10px_rgba(55,255,140,0.3)]">
+                    2024
+                </h1>
+                <p class="text-lg text-backstage-gray mt-2 font-display font-semibold tracking-[0.2em] uppercase text-shadow-sm">
+                    Year in Live Music
+                </p>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <!-- Stat Card 1 -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col items-center justify-center hover:border-laser-green/50 transition-all hover:shadow-[0_0_15px_rgba(55,255,140,0.1)]">
+                <div class="text-laser-green mb-2 text-xl">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+                <span class="text-3xl font-display font-bold text-white">24</span>
+                <span class="text-xs text-backstage-gray uppercase tracking-wider mt-1">Concerts</span>
+            </div>
+            
+            <!-- Stat Card 2 -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col items-center justify-center hover:border-laser-green/50 transition-all hover:shadow-[0_0_15px_rgba(55,255,140,0.1)]">
+                <div class="text-electric-violet mb-2 text-xl">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                </div>
+                <span class="text-3xl font-display font-bold text-white">8</span>
+                <span class="text-xs text-backstage-gray uppercase tracking-wider mt-1">Cities</span>
+            </div>
+
+            <!-- Stat Card 3 -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col items-center justify-center hover:border-laser-green/50 transition-all hover:shadow-[0_0_15px_rgba(55,255,140,0.1)]">
+                <div class="text-yellow-400 mb-2 text-xl">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <span class="text-3xl font-display font-bold text-white">4.8</span>
+                <span class="text-xs text-backstage-gray uppercase tracking-wider mt-1">Avg Rating</span>
+            </div>
+
+            <!-- Stat Card 4 -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col items-center justify-center hover:border-laser-green/50 transition-all hover:shadow-[0_0_15px_rgba(55,255,140,0.1)]">
+                <div class="text-blue-400 mb-2 text-xl">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <span class="text-2xl font-display font-bold text-white mt-1">OCT</span>
+                <span class="text-xs text-backstage-gray uppercase tracking-wider mt-1">Busiest Month</span>
+            </div>
+        </div>
+
+        <!-- Top Artist -->
+        <div class="bg-gradient-to-b from-white/5 to-white/[0.02] rounded-2xl p-6 border border-white/10 mb-8 text-center relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-3 opacity-10">
+                <i class="fa-solid fa-crown text-6xl"></i>
+            </div>
+            
+            <h3 class="text-backstage-gray text-xs font-bold uppercase tracking-widest mb-6">Top Artist</h3>
+            
+            <div class="w-28 h-28 mx-auto mb-5 relative">
+                <div class="absolute inset-0 rounded-full border-2 border-laser-green animate-pulse"></div>
+                <img src="https://i.scdn.co/image/ab6761610000e5eb19c2790744c792d05570bb71" alt="The 1975" class="w-full h-full object-cover rounded-full border-4 border-stage-black shadow-xl">
+                <div class="absolute -bottom-2 -right-2 bg-laser-green text-stage-black w-8 h-8 flex items-center justify-center rounded-full font-bold font-display text-lg border-2 border-stage-black">#1</div>
+            </div>
+            
+            <h2 class="text-3xl font-display font-bold text-white mb-1">The 1975</h2>
+            <p class="text-laser-green font-medium flex items-center justify-center gap-2">
+                <i class="fa-solid fa-headphones text-xs"></i> 3 Shows
+            </p>
+        </div>
+
+        <!-- Top Venues List -->
+        <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-display font-bold">Top Venues</h3>
+                <i class="fa-solid fa-building text-backstage-gray"></i>
+            </div>
+            
+            <div class="space-y-4">
+                <!-- Venue 1 -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center font-display font-bold text-laser-green">1</div>
+                        <div>
+                            <div class="font-semibold text-sm">Madison Square Garden</div>
+                            <div class="text-xs text-backstage-gray">New York, USA</div>
+                        </div>
+                    </div>
+                    <div class="text-sm font-bold text-white/80">4 shows</div>
+                </div>
+                <!-- Venue 2 -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center font-display font-bold text-white/60">2</div>
+                        <div>
+                            <div class="font-semibold text-sm">The Bowery Ballroom</div>
+                            <div class="text-xs text-backstage-gray">New York, USA</div>
+                        </div>
+                    </div>
+                    <div class="text-sm font-bold text-white/80">2 shows</div>
+                </div>
+                <!-- Venue 3 -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center font-display font-bold text-white/60">3</div>
+                        <div>
+                            <div class="font-semibold text-sm">Red Rocks Amphitheatre</div>
+                            <div class="text-xs text-backstage-gray">Morrison, USA</div>
+                        </div>
+                    </div>
+                    <div class="text-sm font-bold text-white/80">1 show</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Share Action -->
+        <button class="w-full bg-laser-green text-stage-black font-display font-bold text-lg py-4 rounded-xl hover:bg-white hover:scale-[1.02] transition-all shadow-[0_0_20px_rgba(55,255,140,0.2)] flex items-center justify-center gap-2">
+            <i class="fa-solid fa-share-nodes"></i> Share Recap
+        </button>
+        
+        <p class="text-center text-xs text-backstage-gray mt-6 mb-8">
+            Generated by Setlistd • <a href="#" class="underline hover:text-white">Privacy Policy</a>
+        </p>
+
+    </main>
+
+</body>
+</html>

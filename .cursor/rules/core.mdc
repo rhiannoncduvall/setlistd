@@ -1,0 +1,20 @@
+---
+description: Core project standards, git conventions, and general coding guidelines.
+globs: *
+alwaysApply: true
+---
+
+# Core Rules
+
+**Conciseness:** Be concise. Code first, explanation second.
+**Tech Stack:** React + Vite (Frontend) + Firebase (BaaS).
+**Path Structure:** 
+  - Source: src/ (Run via npm)
+  - No separate backend directory (using Firebase BaaS)
+**Shell:** Use bash for all shell commands.
+
+## Code Quality
+**DRY:** Don't Repeat Yourself.
+**Comments:** Explain complex logic only.
+**Naming:**
+  - Javascript: camelCase for variables/functions, PascalCase for components/interfaces.

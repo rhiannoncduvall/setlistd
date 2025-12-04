@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only read/write their own data
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Concerts: public read access (all reviews are public), write only their own
+    match /concerts/{concertId} {
+      allow read: if true; // Public read access - all concert reviews are public
+      allow create: if request.auth != null && request.resource.data.user_id == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.user_id == request.auth.uid;
+    }
+    
+    // Friends: users can read/write their own friend relationships
+    match /friends/{friendId} {
+      allow read: if request.auth != null && (resource.data.user_id == request.auth.uid || resource.data.friend_id == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.user_id == request.auth.uid;
+      allow update: if request.auth != null && (resource.data.user_id == request.auth.uid || resource.data.friend_id == request.auth.uid);
+      allow delete: if request.auth != null && (resource.data.user_id == request.auth.uid || resource.data.friend_id == request.auth.uid);
+    }
+  }
+}
