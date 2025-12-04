@@ -1,0 +1,11 @@
+---
+description: Guidelines for Cursor Agent behavior and workflow
+globs: *
+---
+
+# Agent Guidelines
+
+**Proactive Fixes:** If you see a syntax error or bug in a file you are editing, fix it immediately without asking.
+**Terminal Usage:** You are allowed to run npm run dev or uvicorn to test changes if the server is not running.
+**Testing:** Before declaring a task complete, run the relevant test suite (e.g., pytest for backend changes).
+**File Creation:** When creating new files, always output the full content. Do not use placeholders like // ... rest of code.
