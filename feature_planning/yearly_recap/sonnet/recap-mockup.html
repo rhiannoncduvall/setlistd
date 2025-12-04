@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setlistd - 2025 Year in Review (Mockup)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --stage-black: #0D0C1D;
+            --electric-violet: #C934E3;
+            --laser-green: #37FF8C;
+            --setlist-white: #EDEDED;
+            --backstage-gray: #7A788E;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--stage-black);
+            color: var(--setlist-white);
+            overflow-x: hidden;
+        }
+
+        .header {
+            padding: 20px;
+            background: rgba(13, 12, 29, 0.95);
+            border-bottom: 1px solid var(--backstage-gray);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--electric-violet);
+            text-decoration: none;
+        }
+
+        .year-selector {
+            background: rgba(122, 120, 142, 0.2);
+            border: 2px solid var(--backstage-gray);
+            color: var(--setlist-white);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .year-selector:hover {
+            border-color: var(--laser-green);
+        }
+
+        .progress-bar {
+            position: sticky;
+            top: 80px;
+            z-index: 99;
+            padding: 20px;
+            text-align: center;
+            background: rgba(13, 12, 29, 0.9);
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--backstage-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .progress-dot.active {
+            background: var(--electric-violet);
+            box-shadow: 0 0 16px rgba(201, 52, 227, 0.8);
+            transform: scale(1.3);
+        }
+
+        .progress-dot:hover {
+            background: var(--laser-green);
+        }
+
+        .progress-text {
+            color: var(--backstage-gray);
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        .cards-container {
+            min-height: calc(100vh - 250px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .card {
+            max-width: 800px;
+            width: 100%;
+            background: linear-gradient(135deg, rgba(13, 12, 29, 0.95) 0%, rgba(201, 52, 227, 0.1) 100%);
+            border: 1px solid rgba(122, 120, 142, 0.3);
+            border-radius: 24px;
+            padding: 60px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            display: none;
+            animation: fadeInScale 0.6s ease-out;
+        }
+
+        .card.active {
+            display: block;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--setlist-white);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .big-number {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 120px;
+            font-weight: 900;
+            text-align: center;
+            color: var(--electric-violet);
+            text-shadow: 0 0 40px rgba(201, 52, 227, 0.8);
+            line-height: 1;
+            margin: 40px 0;
+            animation: countUp 2s ease-out;
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            font-size: 28px;
+            text-align: center;
+            color: var(--setlist-white);
+            margin-bottom: 16px;
+        }
+
+        .description {
+            font-size: 18px;
+            text-align: center;
+            color: var(--backstage-gray);
+            line-height: 1.6;
+        }
+
+        .highlight-box {
+            background: rgba(55, 255, 140, 0.15);
+            border: 2px solid rgba(55, 255, 140, 0.3);
+            border-radius: 16px;
+            padding: 32px;
+            margin: 32px 0;
+            text-align: center;
+        }
+
+        .artist-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--setlist-white);
+            margin-bottom: 24px;
+        }
+
+        .artist-icon {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 24px;
+            background: linear-gradient(180deg, var(--electric-violet) 0%, var(--laser-green) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        .dates-list {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            color: var(--backstage-gray);
+            font-size: 14px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(122, 120, 142, 0.2);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--laser-green);
+        }
+
+        .bar-chart {
+            margin: 40px 0;
+        }
+
+        .bar-chart-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .bar-label {
+            width: 120px;
+            text-align: right;
+            color: var(--backstage-gray);
+            font-size: 14px;
+        }
+
+        .bar-container {
+            flex: 1;
+            height: 32px;
+            background: rgba(122, 120, 142, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--laser-green);
+            border-radius: 8px;
+            animation: fillBar 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: var(--stage-black);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        @keyframes fillBar {
+            from {
+                width: 0;
+            }
+        }
+
+        .monthly-chart {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 200px;
+            margin: 40px 0;
+            padding: 0 20px;
+        }
+
+        .month-bar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .month-bar-fill {
+            width: 40px;
+            background: var(--laser-green);
+            border-radius: 4px 4px 0 0;
+            animation: growBar 1s ease-out;
+        }
+
+        .month-bar.highlight .month-bar-fill {
+            background: var(--electric-violet);
+            box-shadow: 0 0 20px rgba(201, 52, 227, 0.8);
+        }
+
+        @keyframes growBar {
+            from {
+                height: 0;
+            }
+        }
+
+        .month-label {
+            font-size: 12px;
+            color: var(--backstage-gray);
+        }
+
+        .month-bar.highlight .month-label {
+            color: var(--electric-violet);
+            font-weight: 700;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            font-size: 32px;
+            margin: 24px 0;
+        }
+
+        .star {
+            animation: starPop 0.5s ease-out;
+        }
+
+        @keyframes starPop {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .quote-box {
+            background: rgba(55, 255, 140, 0.1);
+            border-left: 4px solid var(--laser-green);
+            padding: 24px;
+            margin: 24px 0;
+            font-style: italic;
+            color: var(--setlist-white);
+            border-radius: 8px;
+        }
+
+        .journey-section {
+            margin: 24px 0;
+        }
+
+        .journey-item {
+            background: rgba(13, 12, 29, 0.8);
+            border: 2px solid var(--electric-violet);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .journey-item.last {
+            border-color: var(--laser-green);
+        }
+
+        .journey-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .journey-artist {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--setlist-white);
+            margin-bottom: 8px;
+        }
+
+        .journey-date {
+            color: var(--backstage-gray);
+            font-size: 14px;
+        }
+
+        .timeline-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 24px 0;
+            color: var(--electric-violet);
+            font-size: 24px;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-button {
+            background: rgba(201, 52, 227, 0.2);
+            border: 2px solid var(--electric-violet);
+            color: var(--setlist-white);
+            padding: 12px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            background: rgba(201, 52, 227, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(201, 52, 227, 0.4);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .share-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 400px;
+            margin: 40px auto 0;
+        }
+
+        .share-button {
+            background: rgba(55, 255, 140, 0.2);
+            border: 2px solid var(--laser-green);
+            color: var(--setlist-white);
+            padding: 16px 24px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .share-button:hover {
+            background: var(--laser-green);
+            color: var(--stage-black);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(55, 255, 140, 0.4);
+        }
+
+        .intro-year {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 120px;
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(135deg, var(--electric-violet), var(--laser-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 60px 0;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 0 0 20px rgba(201, 52, 227, 0.5);
+            }
+            50% {
+                text-shadow: 0 0 40px rgba(55, 255, 140, 0.8);
+            }
+        }
+
+        .sparkle {
+            display: inline-block;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.7;
+            }
+        }
+
+        .emoji-row {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            font-size: 48px;
+            margin: 32px 0;
+        }
+
+        .emoji {
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .emoji:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .emoji:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .city-list {
+            background: rgba(55, 255, 140, 0.1);
+            border: 1px solid rgba(55, 255, 140, 0.3);
+            border-radius: 12px;
+            margin: 24px 0;
+        }
+
+        .city-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(55, 255, 140, 0.2);
+        }
+
+        .city-item:last-child {
+            border-bottom: none;
+        }
+
+        .city-rank {
+            font-weight: 700;
+            color: var(--electric-violet);
+            margin-right: 16px;
+        }
+
+        .city-name {
+            flex: 1;
+            color: var(--setlist-white);
+        }
+
+        .city-count {
+            color: var(--backstage-gray);
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 40px 24px;
+            }
+
+            .big-number {
+                font-size: 80px;
+            }
+
+            .intro-year {
+                font-size: 80px;
+            }
+
+            .artist-name {
+                font-size: 32px;
+            }
+
+            .navigation {
+                bottom: 20px;
+            }
+
+            .nav-button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            .monthly-chart {
+                height: 150px;
+            }
+
+            .month-bar-fill {
+                width: 24px;
+            }
+        }
+
+        .scroll-hint {
+            text-align: center;
+            color: var(--backstage-gray);
+            font-size: 14px;
+            margin-top: 40px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.5;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .trophy {
+            font-size: 80px;
+            text-align: center;
+            margin: 24px 0;
+            animation: trophy-bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes trophy-bounce {
+            0%, 100% {
+                transform: translateY(0) rotate(-5deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <a href="#" class="logo">SETLISTD</a>
+            <select class="year-selector">
+                <option value="2025" selected>2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+        <div class="progress-dots" id="progressDots"></div>
+        <div class="progress-text" id="progressText">1 of 12</div>
+    </div>
+
+    <!-- Cards Container -->
+    <div class="cards-container">
+        <!-- Card 1: Intro -->
+        <div class="card active" data-card="0">
+            <div style="text-align: center;">
+                <div class="sparkle" style="font-size: 32px; margin-bottom: 20px;">✨ ✨ ✨</div>
+                <div class="intro-year">2025</div>
+                <h1 class="card-title">Your Year in Live Music</h1>
+                <div class="scroll-hint">Scroll to Begin ↓</div>
+            </div>
+        </div>
+
+        <!-- Card 2: Total Concerts -->
+        <div class="card" data-card="1">
+            <p class="subtitle">You attended</p>
+            <div class="big-number">24</div>
+            <p class="subtitle">concerts</p>
+            <p class="description">in 2025</p>
+            <div class="emoji-row">
+                <span class="emoji">🎵</span>
+                <span class="emoji">🎸</span>
+                <span class="emoji">🎤</span>
+            </div>
+            <p class="description">That's 24 unforgettable nights of live music!</p>
+        </div>
+
+        <!-- Card 3: Top Artist -->
+        <div class="card" data-card="2">
+            <h2 class="card-title">Your Top Artist of 2025</h2>
+            <div class="artist-icon">🎸</div>
+            <div class="artist-name">Taylor Swift</div>
+            <p class="description" style="font-size: 20px; margin-bottom: 24px;">
+                You saw them <span style="color: var(--laser-green); font-weight: 700;">3 times!</span>
+            </p>
+            <div class="dates-list">
+                <span>📅 Mar 15</span>
+                <span>|</span>
+                <span>📅 Jun 22</span>
+                <span>|</span>
+                <span>📅 Nov 8</span>
+            </div>
+        </div>
+
+        <!-- Card 4: Unique Artists -->
+        <div class="card" data-card="3">
+            <h2 class="card-title">You Experienced the Magic of</h2>
+            <div class="big-number" style="font-size: 96px;">18</div>
+            <p class="subtitle">unique artists</p>
+            <div class="highlight-box">
+                <div class="stat-row">
+                    <div class="stat-label">
+                        <span style="font-size: 24px;">🆕</span>
+                        <span>New Artists</span>
+                    </div>
+                    <div class="stat-value">12</div>
+                </div>
+                <div class="stat-row">
+                    <div class="stat-label">
+                        <span style="font-size: 24px;">🔁</span>
+                        <span>Artists You Saw Again</span>
+                    </div>
+                    <div class="stat-value">6</div>
+                </div>
+            </div>
+            <p class="description">Expanding your musical horizons! 🌟</p>
+        </div>
+
+        <!-- Card 5: Favorite Venue -->
+        <div class="card" data-card="4">
+            <h2 class="card-title">Your Go-To Venue This Year</h2>
+            <div class="artist-icon" style="font-size: 80px;">🏛️</div>
+            <div class="artist-name" style="font-size: 36px;">Madison Square Garden</div>
+            <p class="description" style="margin-bottom: 24px;">New York City, New York</p>
+            <p class="subtitle" style="font-size: 20px;">
+                You visited <span style="color: var(--laser-green);">4 times</span>
+            </p>
+            <p class="description" style="margin-top: 24px;">
+                Clearly you know where the good shows are! 🎭
+            </p>
+        </div>
+
+        <!-- Card 6: Monthly Activity -->
+        <div class="card" data-card="5">
+            <h2 class="card-title">Your Busiest Month Was</h2>
+            <div style="text-align: center; margin: 40px 0;">
+                <div style="display: inline-block; background: rgba(201, 52, 227, 0.2); padding: 16px 48px; border-radius: 16px; border: 2px solid var(--electric-violet);">
+                    <div style="font-size: 48px; font-weight: 900; color: var(--electric-violet); font-family: 'Rajdhani', sans-serif;">JULY</div>
+                </div>
+            </div>
+            <div class="monthly-chart">
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 40px;"></div>
+                    <div class="month-label">J</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 60px;"></div>
+                    <div class="month-label">F</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 40px;"></div>
+                    <div class="month-label">M</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 100px;"></div>
+                    <div class="month-label">A</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 60px;"></div>
+                    <div class="month-label">M</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 80px;"></div>
+                    <div class="month-label">J</div>
+                </div>
+                <div class="month-bar highlight">
+                    <div class="month-bar-fill" style="height: 140px;"></div>
+                    <div class="month-label">J</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 120px;"></div>
+                    <div class="month-label">A</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 100px;"></div>
+                    <div class="month-label">S</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 60px;"></div>
+                    <div class="month-label">O</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 80px;"></div>
+                    <div class="month-label">N</div>
+                </div>
+                <div class="month-bar">
+                    <div class="month-bar-fill" style="height: 60px;"></div>
+                    <div class="month-label">D</div>
+                </div>
+            </div>
+            <p class="description">You attended 5 concerts! 🔥</p>
+        </div>
+
+        <!-- Card 7: Rating Distribution -->
+        <div class="card" data-card="6">
+            <h2 class="card-title">Your Ratings Recap</h2>
+            <div class="bar-chart">
+                <div class="bar-chart-row">
+                    <div class="bar-label">⭐⭐⭐⭐⭐</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 100%;">12</div>
+                    </div>
+                </div>
+                <div class="bar-chart-row">
+                    <div class="bar-label">⭐⭐⭐⭐</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 66%;">8</div>
+                    </div>
+                </div>
+                <div class="bar-chart-row">
+                    <div class="bar-label">⭐⭐⭐</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 25%;">3</div>
+                    </div>
+                </div>
+                <div class="bar-chart-row">
+                    <div class="bar-label">⭐⭐</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 8%;">1</div>
+                    </div>
+                </div>
+                <div class="bar-chart-row">
+                    <div class="bar-label">⭐</div>
+                    <div class="bar-container">
+                        <div class="bar-fill" style="width: 0%;">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">
+                    Average: <span style="color: var(--electric-violet);">4.3 ⭐</span>
+                </div>
+                <p class="description">That's impressive!</p>
+            </div>
+        </div>
+
+        <!-- Card 8: Best Concert -->
+        <div class="card" data-card="7">
+            <h2 class="card-title">🏆 Your Top-Rated Show of 2025 🏆</h2>
+            <div class="sparkle" style="font-size: 24px; text-align: center; margin: 24px 0;">✧･ﾟ: *✧･ﾟ:*</div>
+            <div class="artist-name">Radiohead</div>
+            <p class="description" style="font-size: 20px; color: var(--electric-violet); margin-bottom: 8px;">
+                Glastonbury Festival
+            </p>
+            <p class="description" style="margin-bottom: 24px;">June 22, 2025</p>
+            <div class="stars">
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+                <span class="star">⭐</span>
+            </div>
+            <div class="quote-box">
+                "Absolutely mind-blowing! Best concert of my entire life. The atmosphere was electric and they played all my favorites."
+            </div>
+        </div>
+
+        <!-- Card 9: First & Last -->
+        <div class="card" data-card="8">
+            <h2 class="card-title">Your Concert Journey</h2>
+            <div class="journey-section">
+                <div class="journey-item">
+                    <div class="journey-icon">🎬</div>
+                    <div style="color: var(--backstage-gray); font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">First Show of 2025</div>
+                    <div class="journey-artist">The Strokes</div>
+                    <div class="journey-date">January 12, 2025</div>
+                </div>
+                <div class="timeline-dots">• • • • • • • • •</div>
+                <div class="journey-item last">
+                    <div class="journey-icon">🎆</div>
+                    <div style="color: var(--backstage-gray); font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Last Show of 2025</div>
+                    <div class="journey-artist">Billie Eilish</div>
+                    <div class="journey-date">December 28, 2025</div>
+                </div>
+            </div>
+            <p class="description" style="margin-top: 32px;">What a year of music! 🎉</p>
+        </div>
+
+        <!-- Card 10: Timeline -->
+        <div class="card" data-card="9">
+            <h2 class="card-title">Your 2025 Concert Calendar</h2>
+            <div style="margin: 40px 0;">
+                <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px; text-align: center; margin-bottom: 32px;">
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Jan</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">•</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Feb</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">• •</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Mar</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">•</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Apr</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">• •</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">May</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">•</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Jun</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">• • •</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 32px; text-align: center;">
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Jul</div>
+                        <div style="color: var(--electric-violet); font-size: 24px;">• • • • •</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Aug</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">• •</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Sep</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">• •</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Oct</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">•</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Nov</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">• •</div>
+                    </div>
+                    <div>
+                        <div style="color: var(--backstage-gray); font-size: 14px; margin-bottom: 12px;">Dec</div>
+                        <div style="color: var(--laser-green); font-size: 24px;">• •</div>
+                    </div>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <p style="font-size: 18px; font-weight: 700;">Longest streak: <span style="color: var(--electric-violet);">3 weeks in a row!</span> 🔥</p>
+            </div>
+        </div>
+
+        <!-- Card 11: Cities & Travel -->
+        <div class="card" data-card="10">
+            <h2 class="card-title">You Traveled Far for Music</h2>
+            <div class="highlight-box" style="background: rgba(201, 52, 227, 0.15); border-color: rgba(201, 52, 227, 0.3);">
+                <div style="font-size: 24px; margin-bottom: 16px;">
+                    Concerts across <span style="color: var(--electric-violet); font-weight: 700;">8</span> cities
+                </div>
+                <div style="font-size: 20px;">
+                    In <span style="color: var(--electric-violet); font-weight: 700;">2</span> countries
+                </div>
+            </div>
+            <div style="margin: 32px 0; text-align: left;">
+                <div style="font-size: 20px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                    <span>🏙️</span> TOP CITIES:
+                </div>
+                <div class="city-list">
+                    <div class="city-item">
+                        <span class="city-rank">1.</span>
+                        <span class="city-name">New York City</span>
+                        <span class="city-count">8 shows</span>
+                    </div>
+                    <div class="city-item">
+                        <span class="city-rank">2.</span>
+                        <span class="city-name">Los Angeles</span>
+                        <span class="city-count">6 shows</span>
+                    </div>
+                    <div class="city-item">
+                        <span class="city-rank">3.</span>
+                        <span class="city-name">Chicago</span>
+                        <span class="city-count">4 shows</span>
+                    </div>
+                </div>
+            </div>
+            <p class="description" style="color: var(--laser-green); font-size: 18px;">
+                Adventure level: World Traveler! 🌍
+            </p>
+        </div>
+
+        <!-- Card 12: Finale -->
+        <div class="card" data-card="11">
+            <div class="trophy">🏆</div>
+            <h2 class="card-title" style="font-size: 48px;">That's a Wrap!</h2>
+            <div style="margin: 40px 0; text-align: center;">
+                <div style="display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; font-size: 18px; color: var(--backstage-gray);">
+                    <span><strong style="color: var(--laser-green);">24</strong> concerts</span>
+                    <span>•</span>
+                    <span><strong style="color: var(--laser-green);">18</strong> artists</span>
+                    <span>•</span>
+                    <span><strong style="color: var(--laser-green);">8</strong> cities</span>
+                    <span>•</span>
+                    <span><strong style="color: var(--laser-green);">4.3★</strong> average</span>
+                </div>
+            </div>
+            <p class="subtitle" style="font-size: 24px; margin-bottom: 40px;">
+                Here's to even more live music in 2026! 🎸
+            </p>
+            <div class="share-buttons">
+                <button class="share-button">
+                    <span>📤</span>
+                    <span>Share Your Recap</span>
+                </button>
+                <button class="share-button">
+                    <span>💾</span>
+                    <span>Download as Images</span>
+                </button>
+                <button class="share-button">
+                    <span>📅</span>
+                    <span>View Previous Years</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="navigation">
+        <button class="nav-button" id="prevBtn" disabled>← Previous</button>
+        <button class="nav-button" id="nextBtn">Next →</button>
+    </div>
+
+    <script>
+        // State
+        let currentCard = 0;
+        const totalCards = 12;
+
+        // Elements
+        const cards = document.querySelectorAll('.card');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressDotsContainer = document.getElementById('progressDots');
+        const progressText = document.getElementById('progressText');
+
+        // Initialize progress dots
+        function initProgressDots() {
+            for (let i = 0; i < totalCards; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (i === 0) dot.classList.add('active');
+                dot.addEventListener('click', () => goToCard(i));
+                progressDotsContainer.appendChild(dot);
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            // Update cards
+            cards.forEach((card, index) => {
+                card.classList.toggle('active', index === currentCard);
+            });
+
+            // Update progress dots
+            const dots = document.querySelectorAll('.progress-dot');
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentCard);
+            });
+
+            // Update progress text
+            progressText.textContent = `${currentCard + 1} of ${totalCards}`;
+
+            // Update navigation buttons
+            prevBtn.disabled = currentCard === 0;
+            nextBtn.disabled = currentCard === totalCards - 1;
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Navigation functions
+        function goToCard(index) {
+            if (index >= 0 && index < totalCards) {
+                currentCard = index;
+                updateUI();
+            }
+        }
+
+        function nextCard() {
+            if (currentCard < totalCards - 1) {
+                currentCard++;
+                updateUI();
+            }
+        }
+
+        function prevCard() {
+            if (currentCard > 0) {
+                currentCard--;
+                updateUI();
+            }
+        }
+
+        // Event listeners
+        prevBtn.addEventListener('click', prevCard);
+        nextBtn.addEventListener('click', nextCard);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextCard();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                prevCard();
+            }
+        });
+
+        // Touch/swipe support
+        let touchStartY = 0;
+        let touchStartX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            const touchEndX = e.changedTouches[0].clientX;
+            const deltaY = touchStartY - touchEndY;
+            const deltaX = touchStartX - touchEndX;
+
+            // Vertical swipe
+            if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 50) {
+                if (deltaY > 0) {
+                    nextCard();
+                } else {
+                    prevCard();
+                }
+            }
+        });
+
+        // Scroll wheel navigation
+        let scrollTimeout;
+        document.addEventListener('wheel', (e) => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                if (e.deltaY > 0) {
+                    nextCard();
+                } else if (e.deltaY < 0) {
+                    prevCard();
+                }
+            }, 150);
+        }, { passive: true });
+
+        // Initialize
+        initProgressDots();
+        updateUI();
+
+        // Share button handlers
+        document.querySelectorAll('.share-button').forEach(button => {
+            button.addEventListener('click', () => {
+                alert('Share functionality would be implemented here!');
+            });
+        });
+    </script>
+</body>
+</html>
